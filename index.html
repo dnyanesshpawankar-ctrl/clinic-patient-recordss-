@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clinic and Patient Records</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f5f8fb;--card:#fff;--text:#14212e;--muted:#566677;--accent:#1f5f8b;--accent-t:#fff;--soft:#e4eef6;--border:#d3dde7;--danger:#a3321f;--ok:#17703a;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1820;--card:#17232e;--text:#e8eef4;--muted:#9fb0c0;--accent:#6fb1e0;--accent-t:#0b1620;--soft:#1d3042;--border:#2c3f50;--danger:#f0907e;--ok:#7fd59f}}
+:root[data-theme="dark"]{--bg:#0f1820;--card:#17232e;--text:#e8eef4;--muted:#9fb0c0;--accent:#6fb1e0;--accent-t:#0b1620;--soft:#1d3042;--border:#2c3f50;--danger:#f0907e;--ok:#7fd59f}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Public Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.2;margin:0 0 .5rem}
+h1{font-size:clamp(2rem,6vw,3.2rem)}h2{font-size:1.8rem}h3{font-size:1.25rem}
+p{margin:0 0 1rem;max-width:62ch}a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--border)}
+.bar{max-width:980px;margin:auto;padding:.7rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.brand{font-family:Newsreader,Georgia,serif;font-weight:600;font-size:1.25rem}
+nav{display:flex;gap:.3rem;flex-wrap:wrap}
+.wrap{max-width:980px;margin:auto;padding:1.5rem 1rem 3rem}
+.btn{display:inline-block;border:0;border-radius:8px;padding:.7rem 1.1rem;font:600 1rem "Public Sans",sans-serif;background:var(--accent);color:var(--accent-t);text-decoration:none;cursor:pointer;min-height:44px}
+.btn.alt{background:var(--soft);color:var(--text)}.btn.link{background:none;color:var(--accent);padding:.7rem .6rem}
+.hero{padding:2rem 0 1rem;display:grid;gap:1.5rem}
+.ph{width:140px;height:140px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:3rem;color:var(--accent);border:1px solid var(--border)}
+.actions{display:flex;gap:.6rem;flex-wrap:wrap}
+section{padding:1.5rem 0;border-top:1px solid var(--border)}
+.grid{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem}
+.card p{margin:0;color:var(--muted)}
+table{border-collapse:collapse;width:100%;max-width:460px}td{padding:.35rem .5rem .35rem 0;border-bottom:1px solid var(--border)}
+label{display:block;font-weight:600;margin:.7rem 0 .25rem}
+input,select,textarea{width:100%;font:inherit;padding:.65rem;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);min-height:44px}
+.row{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.pat{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-bottom:.6rem}
+.pat small,.dt{color:var(--muted)}
+.rx{border-left:4px solid var(--accent);margin-bottom:.8rem}
+.tag{display:inline-block;background:var(--soft);border-radius:6px;padding:.1rem .6rem;margin:0 .3rem .3rem 0}
+.err{color:var(--danger);font-weight:600;min-height:1.5rem;margin:.5rem 0}.err.ok{color:var(--ok)}
+.wide{overflow-x:auto}
+@media(min-width:700px){.hero{grid-template-columns:auto 1fr;align-items:center}}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes draw{0%{stroke-dashoffset:600}60%,100%{stroke-dashoffset:0}}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 50%,transparent)}100%{box-shadow:0 0 0 16px transparent}}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(26px,-16px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.app-fade>*{animation:fi .35s ease both}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease,box-shadow .25s}
+.rv.in{opacity:1;transform:none}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding-bottom:1.5rem}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:var(--soft);z-index:-1}
+.hero::before{width:240px;height:240px;right:-50px;top:-70px;animation:drift 10s ease-in-out infinite}
+.hero::after{width:130px;height:130px;right:140px;bottom:-60px;opacity:.7;animation:drift 13s ease-in-out infinite reverse}
+.ecg{display:block;max-width:320px;margin-top:.8rem}
+.ecg path{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:600;stroke-dashoffset:600;animation:draw 3.2s linear infinite}
+.pulse{animation:ring 2s ease-out infinite}
+.btn{transition:transform .15s,opacity .15s}.btn:active{transform:scale(.97)}
+.grid .card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.14)}
+.sp{display:inline-block;width:16px;height:16px;border-radius:50%;border:3px solid rgba(128,128,128,.4);border-top-color:currentColor;animation:spin .7s linear infinite;vertical-align:-3px}
+.btn.busy{pointer-events:none;opacity:.85}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.ecg path{stroke-dashoffset:0}}
+@media print{header,.noprint{display:none}}
+</style>
+</head>
+<body>
+<header><div class="bar"><span class="brand" id="brand">Clinic</span><nav id="nav"></nav></div></header>
+<main class="wrap" id="app"><p>Loading…</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+var SB_URL="YOUR_SUPABASE_PROJECT_URL",SB_KEY="YOUR_SUPABASE_PUBLISHABLE_KEY";
+var sb=window.supabase.createClient(SB_URL,SB_KEY);
+var D={name:"Dr. Name",spec:"General Physician (MBBS, MD)",about:"Dr. Name has over 10 years of experience in treating fever, diabetes, blood pressure, infections and everyday health problems.",services:"General checkup | Consultation and basic examination.\nDiabetes and BP care | Regular monitoring and medicines.\nChild health | Fever, cold, cough and vaccination advice.\nHealth reports | Help understanding blood tests and scans.",timings:"Monday to Saturday | 10:00 am – 1:00 pm\nMonday to Saturday | 6:00 pm – 9:00 pm\nSunday | Closed",address:"Clinic address, Pimpri, Pune, Maharashtra",map:"https://maps.google.com/?q=Pimpri+Pune",phone:"+91 98765 43210",wa:"919876543210"};
+var C=Object.assign({},D),S={view:"site",id:null,user:null,pats:[],rx:[],files:[],q:"",adding:false,editP:false,editR:null,rec:false};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var val=function(i){var e=document.getElementById(i);return e?e.value:""};
+var lines=function(t){return String(t||"").split("\n").map(function(x){return x.trim()}).filter(Boolean)};
+var fmt=function(d){return new Date(d).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})};
+function say(m,ok,id){if(!ok||String(m).indexOf("Saved")===0)unbusy();var e=document.getElementById(id||"e");if(e){e.textContent=m;e.className="err"+(ok?" ok":"")}}
+function go(v){S.adding=false;if(v==="list")return openList();if((v==="settings")&&!S.user)v="login";S.view=v;render();window.scrollTo(0,0)}
+async function openList(){if(!S.user)return go("login");S.view="list";var r=await sb.from("patients").select("*").order("created_at",{ascending:false});S.pats=r.data||[];render();if(r.error)say("Could not load patients. Check your internet and try again.")}
+async function openPat(id){S.id=id;S.view="detail";var r=await sb.from("prescriptions").select("*").eq("patient_id",id).order("created_at",{ascending:false});S.rx=r.data||[];var f=await sb.from("patient_files").select("*").eq("patient_id",id).order("created_at",{ascending:false});S.files=f.data||[];S.editP=false;S.editR=null;render();window.scrollTo(0,0)}
+async function doLogin(){var r=await sb.auth.signInWithPassword({email:val("em").trim(),password:val("pw")});if(r.error)return say("Wrong email or password. Try again.");S.user=r.data.user;openList()}
+async function logout(){await sb.auth.signOut();S.user=null;go("site")}
+async function addP(){var n=val("n").trim(),a=val("a");if(!n||!a)return say("Enter the patient’s name and age.");var r=await sb.from("patients").insert({name:n,age:+a,gender:val("s"),phone:val("ph"),address:val("ad"),history:val("hi")}).select().single();if(r.error)return say("Could not save. Try again.");var m0=val("m0").trim();if(m0)await sb.from("prescriptions").insert({patient_id:r.data.id,medicines:m0,note:val("nt0").trim()});S.pats.unshift(r.data);S.id=r.data.id;var fs=[].slice.call(document.getElementById("nf").files).concat([].slice.call(document.getElementById("nd").files));if(fs.length)await uploadMany(fs);S.adding=false;openPat(r.data.id)}
+async function addR(){var m=val("m").trim();if(!m)return say("Write at least one medicine.");var r=await sb.from("prescriptions").insert({patient_id:S.id,medicines:m,note:val("nt").trim()});if(r.error)return say("Could not save. Try again.");openPat(S.id)}
+async function savePat(){var n=val("n").trim(),a=val("a");if(!n||!a)return say("Enter the patient’s name and age.");var r=await sb.from("patients").update({name:n,age:+a,gender:val("s"),phone:val("ph"),address:val("ad"),history:val("hi")}).eq("id",S.id).select().single();if(r.error)return say("Could not save. Try again.");S.pats=S.pats.map(function(x){return x.id===S.id?r.data:x});S.editP=false;render()}
+async function saveRx(id){var m=val("em0").trim();if(!m)return say("Write at least one medicine.");var r=await sb.from("prescriptions").update({medicines:m,note:val("en0").trim()}).eq("id",id);if(r.error)return say("Could not save. Try again.");openPat(S.id)}
+async function delRx(id){if(!confirm("Delete this prescription?"))return;await sb.from("prescriptions").delete().eq("id",id);openPat(S.id)}
+async function upFile(){var f=document.getElementById("fl").files[0];if(!f)return say("Choose a photo or file first.",0,"e2");if(f.size>10*1024*1024)return say("File is too large. Maximum is 10 MB.",0,"e2");say("Uploading…",1,"e2");var p=S.id+"/"+Date.now()+"-"+f.name.replace(/[^\w.\-]/g,"_");var u=await sb.storage.from("patient-files").upload(p,f);if(u.error)return say("Upload failed. Try again.",0,"e2");var r=await sb.from("patient_files").insert({patient_id:S.id,path:p,name:f.name});if(r.error)return say("Upload failed. Try again.",0,"e2");openPat(S.id)}
+function cnt(){var n=document.getElementById("nf").files.length+document.getElementById("nd").files.length;document.getElementById("cn").textContent=n?n+" file(s) selected":""}
+async function uploadMany(fs){var bad=0;for(var i=0;i<fs.length;i++){var f=fs[i];if(f.size>10*1024*1024){bad++;continue}var nm=f.webkitRelativePath||f.name,p=S.id+"/"+Date.now()+"-"+i+"-"+nm.replace(/[^\w.\-]/g,"_");var u=await sb.storage.from("patient-files").upload(p,f);if(u.error){bad++;continue}var r=await sb.from("patient_files").insert({patient_id:S.id,path:p,name:nm});if(r.error)bad++}return bad}
+async function upMore(){var fs=[].slice.call(document.getElementById("fl").files).concat([].slice.call(document.getElementById("fd").files));if(!fs.length)return say("Choose photos, files or a folder first.",0,"e2");say("Uploading "+fs.length+" file(s)…",1,"e2");var bad=await uploadMany(fs);await openPat(S.id);if(bad)say(bad+" file(s) could not be uploaded (over 10 MB or failed).",0,"e2")}
+async function openFile(i){var w=window.open("","_blank"),f=S.files[i],u=await sb.storage.from("patient-files").createSignedUrl(f.path,120);if(u.data&&w)w.location=u.data.signedUrl;else if(w)w.close()}
+async function delFile(i){var f=S.files[i];if(!confirm("Delete this file?"))return;await sb.storage.from("patient-files").remove([f.path]);await sb.from("patient_files").delete().eq("id",f.id);openPat(S.id)}
+async function forgot(){var em=val("em").trim();if(!em)return say("Type your email above first, then click Forgot password.");var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin});if(r.error)return say("Could not send the email. Try again in a few minutes.");say("If this email is registered, a reset link has been sent. Check your inbox and spam folder.",1)}
+async function setPw(){var p=val("np");if(p.length<8)return say("Use at least 8 characters.");var r=await sb.auth.updateUser({password:p});if(r.error)return say("Could not change the password. Try again.");S.rec=false;S.user=r.data.user;openList()}
+function pform(p){return '<h2>Edit patient</h2><div class="card"><div class="row"><div><label for="n">Name</label><input id="n" value="'+esc(p.name)+'"></div><div><label for="a">Age</label><input id="a" type="number" min="0" value="'+esc(p.age)+'"></div><div><label for="s">Gender</label><select id="s">'+["Male","Female","Other"].map(function(g){return '<option'+(g===p.gender?' selected':'')+'>'+g+'</option>'}).join("")+'</select></div><div><label for="ph">Phone</label><input id="ph" type="tel" value="'+esc(p.phone)+'"></div></div><label for="ad">Address</label><input id="ad" value="'+esc(p.address)+'"><label for="hi">Back history (one item per line)</label><textarea id="hi" rows="4">'+esc(p.history)+'</textarea><p class="err" id="e"></p><div class="actions"><button class="btn" onclick="savePat()">Save changes</button><button class="btn alt" onclick="S.editP=false;render()">Cancel</button></div></div>'}
+var KEYS=["name","spec","about","services","timings","address","map","phone","wa"];
+async function saveCfg(){var d={};KEYS.forEach(function(k){d[k]=val("c_"+k).trim()});var r=await sb.from("clinic_settings").upsert({id:1,data:d});if(r.error)return say("Could not save. Try again.");C=Object.assign({},D,d);say("Saved. The public pages are updated.",true)}
+function nav(){document.getElementById("brand").textContent=C.name+" Clinic";document.title=C.name+" – Clinic";
+document.getElementById("nav").innerHTML=S.user?'<button class="btn link" onclick="go(\'site\')">Website</button><button class="btn link" onclick="go(\'list\')">Patients</button><button class="btn link" onclick="go(\'settings\')">Clinic settings</button><button class="btn alt" onclick="logout()">Log out</button>':'<button class="btn link" onclick="go(\'site\')">Home</button><button class="btn alt" onclick="go(\'login\')">Doctor login</button>'}
+function site(){var tel="tel:"+C.phone.replace(/[^\d+]/g,""),wa="https://wa.me/"+C.wa.replace(/\D/g,""),mp=/^https?:\/\//.test(C.map)?C.map:"#";
+return '<div class="hero"><div class="ph" aria-hidden="true">+</div><div><h1>'+esc(C.name)+'</h1><p>'+esc(C.spec)+'</p><div class="actions"><a class="btn pulse" href="'+esc(tel)+'">Call the clinic</a><a class="btn alt" href="'+esc(wa)+'">Message on WhatsApp</a></div></div></div>'+
+'<section><h2>About the doctor</h2><p>'+esc(C.about)+'</p></section>'+
+'<section><h2>Services</h2><div class="grid">'+lines(C.services).map(function(l){var p=l.split("|");return '<div class="card"><h3>'+esc(p[0].trim())+'</h3><p>'+esc((p[1]||"").trim())+'</p></div>'}).join("")+'</div></section>'+
+'<section><h2>Clinic timings</h2><div class="wide"><table>'+lines(C.timings).map(function(l){var p=l.split("|");return '<tr><td>'+esc(p[0].trim())+'</td><td>'+esc((p[1]||"").trim())+'</td></tr>'}).join("")+'</table></div><p style="margin-top:1rem">'+esc(C.address)+'. <a href="'+esc(mp)+'">Open in Google Maps</a></p></section>'+
+'<section><h2>Book an appointment</h2><p>Call or message the clinic to book. Phone: '+esc(C.phone)+'.</p><div class="actions"><a class="btn pulse" href="'+esc(tel)+'">Call now</a><a class="btn alt" href="'+esc(wa)+'">WhatsApp</a></div></section>'}
+function login(){if(S.rec)return '<h2>Set a new password</h2><div class="card" style="max-width:380px"><label for="np">New password (at least 8 characters)</label><input id="np" type="password" autocomplete="new-password"><p class="err" id="e"></p><button class="btn" onclick="setPw()">Save new password</button></div>';return '<h2>Doctor login</h2><p>Only the doctor can see patient records.</p><div class="card" style="max-width:380px"><label for="em">Email</label><input id="em" type="email" autocomplete="username"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doLogin()"><p class="err" id="e"></p><div class="actions"><button class="btn" onclick="doLogin()">Log in</button><button class="btn link" onclick="forgot()">Forgot password?</button></div></div>'}
+function list(){var q=S.q.toLowerCase(),h='<h2>Patients</h2><div class="row" style="align-items:end"><div><label for="q">Search by name or phone</label><input id="q" value="'+esc(S.q)+'" oninput="S.q=this.value;sq()"></div><div><button class="btn" onclick="S.adding=!S.adding;render()">'+(S.adding?"Cancel":"Add new patient")+'</button></div></div>';
+if(S.adding)h+='<div class="card" style="margin:1rem 0"><h3>New patient</h3><div class="row"><div><label for="n">Name</label><input id="n"></div><div><label for="a">Age</label><input id="a" type="number" min="0"></div><div><label for="s">Gender</label><select id="s"><option>Male</option><option>Female</option><option>Other</option></select></div><div><label for="ph">Phone</label><input id="ph" type="tel"></div></div><label for="ad">Address</label><input id="ad"><label for="hi">Back history (one item per line)</label><textarea id="hi" rows="3"></textarea><label for="m0">Prescription: medicines (optional, one per line)</label><textarea id="m0" rows="3"></textarea><label for="nt0">Prescription: visit note (optional)</label><input id="nt0"><div class="actions" style="margin-top:.8rem"><label class="btn alt" style="margin:0;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg> Attach photos or files<input id="nf" type="file" multiple hidden onchange="cnt()"></label><label class="btn alt" style="margin:0;cursor:pointer">Attach a folder<input id="nd" type="file" webkitdirectory hidden onchange="cnt()"></label></div><p class="dt" id="cn"></p><p class="err" id="e"></p><button class="btn" onclick="addP()">Save patient</button></div>';
+return h+'<p class="err" id="e"></p><div id="res" style="margin-top:1rem">'+rows()+'</div>'}
+function rows(){var q=S.q.toLowerCase(),r=S.pats.filter(function(p){return (p.name||"").toLowerCase().indexOf(q)>-1||(p.phone||"").indexOf(q)>-1});
+if(!r.length)return '<p>'+(S.pats.length?'No patient found. Check the spelling.':'No patients yet. Click “Add new patient” to start.')+'</p>';
+return r.map(function(p){return '<button class="card pat" onclick="openPat('+p.id+')"><span><strong>'+esc(p.name)+'</strong><br><small>'+esc(p.age)+' yrs, '+esc(p.gender)+' · '+esc(p.phone)+'</small></span></button>'}).join("")}
+function sq(){document.getElementById("res").innerHTML=rows()}
+function detail(){var p=S.pats.filter(function(x){return x.id===S.id})[0];if(!p)return '<button class="btn link" onclick="go(\'list\')">Back to patients</button>';var hs=lines(p.history);if(S.editP)return pform(p);
+return '<button class="btn link noprint" onclick="go(\'list\')">Back to patients</button><h2>'+esc(p.name)+'</h2><p class="noprint"><button class="btn" onclick="document.getElementById(\'m\').scrollIntoView({behavior:\'smooth\'});document.getElementById(\'m\').focus()">Add prescription</button> <button class="btn alt" onclick="S.editP=true;render()">Edit details</button></p><div class="card"><div class="row"><div><span class="dt">Age and gender</span><br>'+esc(p.age)+' yrs, '+esc(p.gender)+'</div><div><span class="dt">Phone</span><br>'+esc(p.phone)+'</div><div><span class="dt">Address</span><br>'+esc(p.address)+'</div></div></div>'+
+'<section><h3>Back history</h3>'+(hs.length?hs.map(function(x){return '<span class="tag">'+esc(x)+'</span>'}).join(""):'<p>No history added yet.</p>')+'</section>'+
+'<section><h3>Prescriptions</h3>'+(S.rx.length?S.rx.map(function(r){if(S.editR===r.id)return '<div class="card rx"><label for="em0">Medicines (one per line)</label><textarea id="em0" rows="3">'+esc(r.medicines)+'</textarea><label for="en0">Visit note</label><input id="en0" value="'+esc(r.note)+'"><p class="err" id="e"></p><div class="actions"><button class="btn" onclick="saveRx('+r.id+')">Save changes</button><button class="btn alt" onclick="S.editR=null;render()">Cancel</button></div></div>';return '<div class="card rx"><div class="dt">'+fmt(r.created_at)+'</div><p style="color:var(--text);white-space:pre-line">'+esc(r.medicines)+'</p>'+(r.note?'<p class="dt">Note: '+esc(r.note)+'</p>':'')+'<div class="actions noprint" style="margin-top:.6rem"><button class="btn alt" onclick="S.editR='+r.id+';render()">Edit</button><button class="btn alt" onclick="delRx('+r.id+')">Delete</button></div></div>'}).join(""):'<p>No prescriptions yet. Add the first one below.</p>')+'</section>'+
+'<section class="noprint"><h3>Photos and files</h3>'+(S.files.length?S.files.map(function(f,i){return '<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.6rem;flex-wrap:wrap"><span><strong>'+esc(f.name)+'</strong><br><span class="dt">'+fmt(f.created_at)+'</span></span><span class="actions"><button class="btn alt" onclick="openFile('+i+')">Open</button><button class="btn alt" onclick="delFile('+i+')">Delete</button></span></div>'}).join(""):'<p>No files yet.</p>')+'<div class="card"><label for="fl">Attach photos or files (up to 10 MB each)</label><input id="fl" type="file" multiple><label for="fd">Or attach a whole folder</label><input id="fd" type="file" webkitdirectory><p class="err" id="e2"></p><button class="btn" style="margin-top:.6rem" onclick="upMore()">Upload</button></div></section><section class="noprint"><h3>Add prescription</h3><div class="card"><label for="m">Medicines (one per line)</label><textarea id="m" rows="3"></textarea><label for="nt">Visit note</label><input id="nt"><p class="err" id="e"></p><div class="actions"><button class="btn" onclick="addR()">Save prescription</button><button class="btn alt" onclick="window.print()">Print</button></div></div></section>'}
+function settings(){var f=function(k,l,t){return '<label for="c_'+k+'">'+l+'</label>'+(t?'<textarea id="c_'+k+'" rows="4">':'<input id="c_'+k+'" value="'+esc(C[k])+'">')+(t?esc(C[k])+'</textarea>':'')};
+return '<h2>Clinic settings</h2><p>Change what patients see on the website. Press Save when done.</p><div class="card">'+f("name","Doctor’s name")+f("spec","Speciality and degrees")+f("about","About the doctor",1)+f("services","Services (one per line: Title | short description)",1)+f("timings","Timings (one per line: Days | Hours)",1)+f("address","Clinic address")+f("map","Google Maps link")+f("phone","Phone number")+f("wa","WhatsApp number with country code, digits only")+'<p class="err" id="e"></p><button class="btn" onclick="saveCfg()">Save changes</button></div>'}
+function reveal(){if(!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){var t=x.target;t.classList.add("in");io.unobserve(t);setTimeout(function(){t.style.transitionDelay=""},1300)}})},{threshold:.12});[].slice.call(document.querySelectorAll("#app .hero>*,#app section,#app .grid .card")).forEach(function(el){el.classList.add("rv");var p=el.parentNode;if(p.classList.contains("grid")||p.classList.contains("hero"))el.style.transitionDelay=([].indexOf.call(p.children,el)*90)+"ms";io.observe(el)})}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b)return;var o=b.getAttribute("onclick")||"";if(/^(addP|addR|savePat|saveRx|saveCfg|upMore|doLogin|setPw)\(/.test(o)){b.dataset.t=b.textContent;b.classList.add("busy");b.innerHTML='<span class="sp"></span> Working…'}});
+function unbusy(){[].slice.call(document.querySelectorAll("button.busy")).forEach(function(b){b.classList.remove("busy");b.textContent=b.dataset.t||"Save"})}
+function render(){if(!S.user&&["list","detail","settings"].indexOf(S.view)>-1)S.view="login";nav();var a=document.getElementById("app");a.className="wrap"+(S.view==="site"?"":" app-fade");a.innerHTML={site:site,login:login,list:list,detail:detail,settings:settings}[S.view]();if(S.view==="site")reveal()}
+sb.auth.onAuthStateChange(function(ev,ss){if(ev==="PASSWORD_RECOVERY"){S.rec=true;S.user=ss?ss.user:null;S.view="login";render()}});
+(async function(){try{var s=await sb.auth.getSession();S.user=s.data.session?s.data.session.user:null;var r=await sb.from("clinic_settings").select("data").eq("id",1).maybeSingle();if(r.data&&r.data.data)C=Object.assign({},D,r.data.data)}catch(e){}render()})();
+</script>
+</body>
+</html>
